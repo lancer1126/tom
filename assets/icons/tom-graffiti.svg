@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <clipPath id="clipGraf">
+      <rect x="12" y="12" width="232" height="232" rx="54"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipGraf)">
+    <!-- Dark street-wall charcoal background -->
+    <rect x="12" y="12" width="232" height="232" fill="#161922"/>
+    <!-- Vibrant spray-paint backdrop splashes -->
+    <circle cx="72" cy="76" r="56" fill="#22D3EE" opacity="0.22"/>
+    <circle cx="192" cy="184" r="64" fill="#F43F5E" opacity="0.24"/>
+    <circle cx="198" cy="64" r="30" fill="#FACC15" opacity="0.22"/>
+
+    <!-- Graffiti paint drips & dots -->
+    <circle cx="40" cy="186" r="6" fill="#22D3EE"/>
+    <circle cx="54" cy="202" r="3.5" fill="#FACC15"/>
+    <circle cx="216" cy="108" r="5.5" fill="#F43F5E"/>
+    <circle cx="204" cy="46" r="4" fill="#A3E635"/>
+    <path d="M 88 192 L 88 220" stroke="#22D3EE" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 164 190 L 164 210" stroke="#F43F5E" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Chunky neon offset layer (street sticker vibe) -->
+    <path d="M 52 126 L 38 44 L 98 76 L 126 64 L 154 76 L 216 38 L 204 124 C 216 170 180 206 128 206 C 74 206 42 170 52 126 Z"
+          fill="#22D3EE" transform="translate(-5,-4)"/>
+
+    <!-- Rebellious asymmetric spiky graffiti Tom cat -->
+    <path d="M 56 126 L 44 48 L 100 80 L 128 68 L 156 80 L 212 42 L 200 124 C 210 168 176 202 128 202 C 78 202 46 168 56 126 Z"
+          fill="#3B82F6" stroke="#090B10" stroke-width="11" stroke-linejoin="round"/>
+    <!-- Hot-pink marker inner ears -->
+    <polygon points="62,102 56,64 88,84" fill="#F43F5E" stroke="#090B10" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="194,100 201,59 168,83" fill="#F43F5E" stroke="#090B10" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- Graffiti zig-zag fur crown -->
+    <path d="M 108 86 L 120 74 L 128 90 L 138 74 L 148 86"
+          fill="none" stroke="#FACC15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Asymmetric cool graffiti eyes (one wide neon yellow, one cheeky wink/slant) -->
+    <circle cx="96" cy="126" r="19" fill="#FACC15" stroke="#090B10" stroke-width="6.5"/>
+    <circle cx="100" cy="126" r="7" fill="#090B10"/>
+    <circle cx="94" cy="120" r="3.5" fill="#FFFFFF"/>
+
+    <path d="M 136 120 L 176 112 L 172 138 L 138 134 Z" fill="#A3E635" stroke="#090B10" stroke-width="6.5" stroke-linejoin="round"/>
+    <circle cx="157" cy="125" r="6" fill="#090B10"/>
+
+    <!-- Bold chunky Posca grin with tiny fang -->
+    <path d="M 86 162 Q 128 186 170 156" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 86 162 Q 128 186 170 156" fill="none" stroke="#090B10" stroke-width="5" stroke-linecap="round"/>
+    <polygon points="145,168 156,164 152,180" fill="#FFFFFF" stroke="#090B10" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Graffiti nose -->
+    <polygon points="118,144 138,142 128,155" fill="#F43F5E" stroke="#090B10" stroke-width="4.5" stroke-linejoin="round"/>
+
+    <!-- Wild marker whiskers -->
+    <path d="M 32 136 L 68 148 M 28 160 L 66 160" stroke="#FACC15" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 224 134 L 188 146 M 228 158 L 190 158" stroke="#22D3EE" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+</svg>

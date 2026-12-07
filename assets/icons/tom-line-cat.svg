@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5B85B2"/>
+      <stop offset="100%" stop-color="#325275"/>
+    </linearGradient>
+    <filter id="shD" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#112030" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgD)"/>
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="2"/>
+
+  <!-- Ultra-clean single-color thick stroke cat emblem -->
+  <g filter="url(#shD)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 60 116 L 52 58 C 51 50 60 46 66 51 L 103 80 C 119 75 137 75 153 80 L 190 51 C 196 46 205 50 204 58 L 196 116 C 203 158 174 196 128 196 C 82 196 53 158 60 116 Z"
+          stroke-width="14"/>
+    <!-- Simple expressive eyes & tiny smile -->
+    <circle cx="101" cy="130" r="9" fill="#FFFFFF" stroke="none"/>
+    <circle cx="155" cy="130" r="9" fill="#FFFFFF" stroke="none"/>
+    <path d="M 116 154 Q 128 164 140 154" stroke-width="9"/>
+  </g>
+</svg>

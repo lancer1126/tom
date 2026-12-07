@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <pattern id="hatchSk" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#2D3138" stroke-width="1.3" stroke-opacity="0.34"/>
+    </pattern>
+    <pattern id="crossHatchSk" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#2D3138" stroke-width="1.1" stroke-opacity="0.25"/>
+    </pattern>
+    <clipPath id="clipSk">
+      <rect x="12" y="12" width="232" height="232" rx="54"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipSk)">
+    <!-- Warm sketchbook paper -->
+    <rect x="12" y="12" width="232" height="232" fill="#FAF6ED"/>
+    <!-- Subtle watercolor wash of Tom blue-grey -->
+    <path d="M 58 118 L 52 52 L 100 76 C 118 70 138 70 156 76 L 204 52 L 198 118 C 206 164 176 202 128 202 C 80 202 50 164 58 118 Z"
+          fill="#6C8EAE" opacity="0.28"/>
+    <!-- Pencil cross-hatching shading on left cheek & ears -->
+    <path d="M 58 118 L 52 52 L 100 76 L 106 196 C 68 188 52 155 58 118 Z" fill="url(#hatchSk)"/>
+    <path d="M 164 78 L 204 52 L 198 118 C 204 156 184 188 152 197 Z" fill="url(#crossHatchSk)"/>
+
+    <!-- Loose secondary gestural construction lines -->
+    <path d="M 55 121 L 49 48 L 102 74 C 120 68 138 69 158 75 L 207 49 L 200 120 C 208 166 176 205 128 204 C 79 205 49 166 55 121 Z"
+          fill="none" stroke="#3B3F46" stroke-width="2" stroke-dasharray="14 6 24 5" opacity="0.55"/>
+
+    <!-- Primary confident ink/graphite contour -->
+    <path d="M 59 117 C 54 90 50 64 53 51 C 62 54 82 65 99 76 C 117 70 139 70 157 76 C 174 65 194 54 203 51 C 206 64 202 90 197 117 C 204 162 174 201 128 201 C 82 201 52 162 59 117 Z"
+          fill="none" stroke="#22252A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Sketchy ear inner hatching strokes -->
+    <path d="M 65 92 L 60 63 L 86 78 M 66 77 L 78 73 M 65 86 L 82 81"
+          fill="none" stroke="#22252A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M 191 92 L 196 63 L 170 78 M 190 77 L 178 73 M 191 86 L 174 81"
+          fill="none" stroke="#22252A" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Forehead sketch fur flicks -->
+    <path d="M 114 76 L 118 93 M 126 73 L 128 96 M 139 76 L 136 92"
+          stroke="#22252A" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Vivid single color pop: golden watercolor cat eyes -->
+    <path d="M 76 125 Q 98 106 117 126 Q 98 144 76 125 Z" fill="#F5C518" stroke="#22252A" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 139 126 Q 158 106 180 125 Q 158 144 139 126 Z" fill="#F5C518" stroke="#22252A" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="99" cy="126" rx="4.2" ry="11.5" fill="#181A1E"/>
+    <ellipse cx="157" cy="126" rx="4.2" ry="11.5" fill="#181A1E"/>
+    <circle cx="96" cy="121" r="2.4" fill="#FAF6ED"/>
+    <circle cx="154" cy="121" r="2.4" fill="#FAF6ED"/>
+
+    <!-- Hand-sketched muzzle, nose & energetic whiskers -->
+    <path d="M 120 150 L 136 150 L 128 160 Z" fill="#22252A"/>
+    <path d="M 128 160 C 125 173 111 176 102 169 M 128 160 C 131 173 145 176 154 169"
+          fill="none" stroke="#22252A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 38 146 L 84 155 M 34 162 L 82 163 M 44 179 L 85 172"
+          stroke="#22252A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M 218 146 L 172 155 M 222 162 L 174 163 M 212 179 L 171 172"
+          stroke="#22252A" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#22252A" stroke-opacity="0.22" stroke-width="2.5"/>
+</svg>

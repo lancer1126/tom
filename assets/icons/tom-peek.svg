@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#354D69"/>
+      <stop offset="100%" stop-color="#182536"/>
+    </linearGradient>
+    <linearGradient id="cat2" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#84A6C9"/>
+      <stop offset="100%" stop-color="#537294"/>
+    </linearGradient>
+    <clipPath id="tileClip2">
+      <rect x="12" y="12" width="232" height="232" rx="54"/>
+    </clipPath>
+    <filter id="sh2" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="2" dy="6" stdDeviation="6" flood-color="#09111A" flood-opacity="0.48"/>
+    </filter>
+  </defs>
+
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bg2)"/>
+
+  <g clip-path="url(#tileClip2)">
+    <!-- Subtle spotlight glow behind cursor -->
+    <circle cx="172" cy="156" r="76" fill="#60A5FA" fill-opacity="0.16"/>
+
+    <!-- Stylized Tom blue-grey cat peeking from bottom-left -->
+    <path d="M 10 256 L 10 148 C 12 118 24 98 38 88 L 32 42 C 31 35 39 32 45 36 L 80 64 C 95 59 112 59 127 65 L 156 42 C 162 37 170 42 168 49 L 158 92 C 170 108 176 128 176 152 L 176 256 Z"
+          fill="url(#cat2)"/>
+    <!-- Inner ears -->
+    <polygon points="44,76 41,49 67,67" fill="#F29EAE" opacity="0.9"/>
+    <polygon points="150,82 158,54 134,71" fill="#F29EAE" opacity="0.9"/>
+    <!-- White cheek muzzle hint -->
+    <ellipse cx="96" cy="186" rx="52" ry="34" fill="#EAF1F8" opacity="0.92"/>
+    <polygon points="90,162 104,162 97,171" fill="#2A394A"/>
+
+    <!-- Big expressive amber cat eyes looking right at the magnified cursor -->
+    <ellipse cx="70" cy="126" rx="18" ry="20" fill="#FDE047" stroke="#243547" stroke-width="3.5"/>
+    <ellipse cx="118" cy="126" rx="18" ry="20" fill="#FDE047" stroke="#243547" stroke-width="3.5"/>
+    <!-- Pupils shifted right-down toward cursor -->
+    <ellipse cx="77" cy="129" rx="6.5" ry="12" fill="#111827"/>
+    <ellipse cx="125" cy="129" rx="6.5" ry="12" fill="#111827"/>
+    <!-- Catchlights -->
+    <circle cx="74" cy="122" r="3.5" fill="#FFFFFF"/>
+    <circle cx="122" cy="122" r="3.5" fill="#FFFFFF"/>
+
+    <!-- Shake accent arcs near cursor -->
+    <path d="M 206 96 A 36 36 0 0 1 224 132" fill="none" stroke="#FCD34D" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M 196 108 A 24 24 0 0 1 208 132" fill="none" stroke="#FCD34D" stroke-opacity="0.7" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Bold macOS-style black cursor with thick white outline -->
+    <g filter="url(#sh2)">
+      <polygon points="146,104 146,204 170,181 186,214 202,207 186,174 216,174"
+               fill="#111827" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+</svg>

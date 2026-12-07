@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgIllus" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6EBD8"/>
+      <stop offset="100%" stop-color="#E7D3B5"/>
+    </linearGradient>
+    <linearGradient id="furIllus" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#6B8EAE"/>
+      <stop offset="100%" stop-color="#456585"/>
+    </linearGradient>
+    <filter id="risoGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.08 0" in="noise" result="grain"/>
+      <feComposite operator="over" in="grain" in2="SourceGraphic"/>
+    </filter>
+    <clipPath id="clipIllus">
+      <rect x="12" y="12" width="232" height="232" rx="54"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipIllus)" filter="url(#risoGrain)">
+    <!-- Warm Risograph storybook background -->
+    <rect x="12" y="12" width="232" height="232" fill="url(#bgIllus)"/>
+    <!-- Soft decorative botanical/sun halo behind cat -->
+    <circle cx="128" cy="134" r="88" fill="#E9967A" opacity="0.28"/>
+    <circle cx="136" cy="128" r="72" fill="#F4C95D" opacity="0.22"/>
+
+    <!-- Slightly off-register Riso shadow layer -->
+    <path d="M 60 128 C 52 96 48 64 56 49 C 62 39 76 47 98 70 C 118 64 140 64 160 70 C 182 47 196 39 202 49 C 210 64 206 96 198 128 C 206 168 176 206 130 206 C 84 206 54 168 60 128 Z"
+          fill="#264653" opacity="0.18" transform="translate(5,7)"/>
+
+    <!-- Soft organic storybook Tom cat -->
+    <path d="M 59 124 C 51 94 48 62 56 48 C 62 38 77 48 98 70 C 117 64 139 64 158 70 C 179 48 194 38 200 48 C 208 62 205 94 197 124 C 205 166 174 204 128 204 C 82 204 51 166 59 124 Z"
+          fill="url(#furIllus)"/>
+
+    <!-- Forehead tabby-like soft tufts -->
+    <path d="M 116 74 Q 120 90 118 98 M 128 70 Q 128 88 128 100 M 140 74 Q 136 90 138 98"
+          stroke="#2F4A66" stroke-width="4.5" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Terracotta-peach inner ears -->
+    <path d="M 68 96 Q 63 66 67 60 Q 76 62 91 79 Z" fill="#E8998D"/>
+    <path d="M 188 96 Q 193 66 189 60 Q 180 62 165 79 Z" fill="#E8998D"/>
+
+    <!-- Cream muzzle & rosy illustration cheeks -->
+    <path d="M 76 162 C 74 140 100 136 128 145 C 156 136 182 140 180 162 C 178 188 156 202 128 202 C 100 202 78 188 76 162 Z"
+          fill="#FDF8F0"/>
+    <ellipse cx="82" cy="158" rx="13" ry="8" fill="#E76F51" opacity="0.32"/>
+    <ellipse cx="174" cy="158" rx="13" ry="8" fill="#E76F51" opacity="0.32"/>
+
+    <!-- Expressive side-glance golden eyes -->
+    <path d="M 78 125 Q 98 106 116 125 Q 98 142 78 125 Z" fill="#F4C95D"/>
+    <path d="M 140 125 Q 158 106 178 125 Q 158 142 140 125 Z" fill="#F4C95D"/>
+    <circle cx="103" cy="125" r="7.5" fill="#1D2D3E"/>
+    <circle cx="163" cy="125" r="7.5" fill="#1D2D3E"/>
+    <circle cx="100" cy="121" r="2.6" fill="#FFFFFF"/>
+    <circle cx="160" cy="121" r="2.6" fill="#FFFFFF"/>
+
+    <!-- Soft nose & warm storybook smile -->
+    <path d="M 120 148 Q 128 144 136 148 Q 132 157 128 157 Q 124 157 120 148 Z" fill="#D96B52"/>
+    <path d="M 128 157 Q 124 170 112 168 M 128 157 Q 132 170 144 168"
+          fill="none" stroke="#364C63" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Delicate organic curved whiskers -->
+    <path d="M 42 148 Q 62 148 80 154 M 38 164 Q 60 162 78 164 M 46 178 Q 64 173 80 172"
+          fill="none" stroke="#364C63" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+    <path d="M 214 148 Q 194 148 176 154 M 218 164 Q 196 162 178 164 M 210 178 Q 192 173 176 172"
+          fill="none" stroke="#364C63" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+  </g>
+
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#8C7458" stroke-opacity="0.28" stroke-width="2"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <pattern id="benDayPop" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.6" fill="#FF2E7E" opacity="0.55"/>
+    </pattern>
+    <clipPath id="clipPop">
+      <rect x="12" y="12" width="232" height="232" rx="52"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipPop)">
+    <!-- Electric pop-art yellow + Ben-Day halftone dots -->
+    <rect x="12" y="12" width="232" height="232" fill="#FFE600"/>
+    <rect x="12" y="12" width="232" height="232" fill="url(#benDayPop)"/>
+    <!-- Dynamic comic burst wedges -->
+    <polygon points="128,128 12,12 78,12" fill="#FFFFFF" opacity="0.45"/>
+    <polygon points="128,128 244,12 244,82" fill="#FFFFFF" opacity="0.35"/>
+    <polygon points="128,128 244,190 244,244 176,244" fill="#FF2E7E" opacity="0.28"/>
+
+    <!-- Hard comic black offset shadow -->
+    <path d="M 65 123 L 55 55 L 105 83 C 122 78 140 78 157 83 L 207 55 L 197 123 C 206 169 175 207 131 207 C 87 207 56 169 65 123 Z"
+          fill="#111111" transform="translate(8,9)"/>
+
+    <!-- Vivid cyan-blue Pop Art Tom cat -->
+    <path d="M 59 117 L 49 49 L 99 77 C 116 72 134 72 151 77 L 201 49 L 191 117 C 200 163 169 201 125 201 C 81 201 50 163 59 117 Z"
+          fill="#00B4E6" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+    <!-- Pop pink inner ears -->
+    <polygon points="64,96 58,61 88,79" fill="#FF2E7E" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="186,96 192,61 162,79" fill="#FF2E7E" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Graphic white muzzle -->
+    <path d="M 72 154 C 72 134 98 131 125 140 C 152 131 178 134 178 154 C 178 180 155 196 125 196 C 95 196 72 180 72 154 Z"
+          fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+    <!-- Comic pop highlight shine -->
+    <path d="M 105 88 Q 125 83 145 88" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Sly angled comic eyes -->
+    <ellipse cx="97" cy="121" rx="16" ry="17" fill="#FFE600" stroke="#111111" stroke-width="6"/>
+    <ellipse cx="153" cy="121" rx="16" ry="17" fill="#FFE600" stroke="#111111" stroke-width="6"/>
+    <circle cx="101" cy="122" r="7" fill="#111111"/>
+    <circle cx="157" cy="122" r="7" fill="#111111"/>
+    <circle cx="98" cy="117" r="3" fill="#FFFFFF"/>
+    <circle cx="154" cy="117" r="3" fill="#FFFFFF"/>
+    <!-- Bold mischievous eyebrows -->
+    <path d="M 76 101 L 114 109" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 174 101 L 136 109" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Nose & cheeky comic smirk -->
+    <polygon points="116,146 134,146 125,157" fill="#FF2E7E" stroke="#111111" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M 106 168 Q 125 182 148 164" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
+    <!-- Bold comic whiskers -->
+    <path d="M 42 144 L 74 150 M 40 162 L 72 162" stroke="#111111" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M 208 144 L 176 150 M 210 162 L 178 162" stroke="#111111" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+
+  <rect x="14" y="14" width="228" height="228" rx="50" fill="none" stroke="#111111" stroke-width="7"/>
+</svg>
