@@ -70,13 +70,13 @@ impl SystemCursorAnimator {
         }
 
         let dpi = query_cursor_monitor_dpi();
-        let base_arrow_px = (self.base_cursor_size as f32 * 0.72) * (dpi as f32 / 96.0);
+        let base_arrow_px = (self.base_cursor_size as f32 * 0.65) * (dpi as f32 / 96.0);
         let desired_height_px = base_arrow_px * scale;
         let layout = layout_for_height(desired_height_px);
 
         let needs_update = !self.modified
             || self.last_style != Some(style)
-            || (layout.arrow_height_px - self.last_height_px).abs() >= 1.2;
+            || (layout.arrow_height_px - self.last_height_px).abs() >= 0.5;
 
         if !needs_update {
             return;

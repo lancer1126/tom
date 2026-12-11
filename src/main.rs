@@ -12,7 +12,11 @@ use std::mem::size_of;
 use std::ptr::{null, null_mut};
 
 use windows_sys::Win32::Foundation::{
-    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HINSTANCE, HWND, LPARAM, LRESULT, WPARAM,
+    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT,
+    WPARAM,
+};
+use windows_sys::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Performance::{
@@ -30,10 +34,12 @@ use windows_sys::Win32::UI::Shell::{
     QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW, KillTimer, MSG,
-    PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SetTimer, TranslateMessage,
-    WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_ENDSESSION, WM_INPUT, WM_LBUTTONDBLCLK, WM_RBUTTONUP,
-    WM_TIMER, WNDCLASSEXW,
+    CURSOR_SHOWING, CURSORINFO, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW,
+    GWL_STYLE, GetClassNameW, GetCursorInfo, GetCursorPos, GetDesktopWindow, GetForegroundWindow,
+    GetMessageW, GetShellWindow, GetWindowLongW, GetWindowRect, KillTimer, MSG, PostQuitMessage,
+    RegisterClassExW, RegisterWindowMessageW, SetTimer, TranslateMessage, WM_CLOSE, WM_COMMAND,
+    WM_DESTROY, WM_ENDSESSION, WM_INPUT, WM_LBUTTONDBLCLK, WM_RBUTTONUP, WM_TIMER, WNDCLASSEXW,
+    WS_CAPTION,
 };
 
 use crate::config::{AppConfig, to_wide_null};
@@ -134,8 +140,8 @@ impl AppState {
         let is_active = self.detector.on_raw_delta(now, dx, dy);
 
         if is_active && !was_active {
-            // Fullscreen exclusive D3D games are always suppressed silently.
-            if is_exclusive_fullscreen_game() {
+            // Suppress silently during games (hidden cursor, exclusive D3D, or borderless fullscreen).
+            if should_suppress_for_game_or_fullscreen() {
                 self.detector.reset();
                 return;
             }
@@ -160,10 +166,86 @@ impl AppState {
     }
 }
 
-fn is_exclusive_fullscreen_game() -> bool {
+fn should_suppress_for_game_or_fullscreen() -> bool {
+    // 1. System cursor is hidden/suppressed (FPS/3D mouse-look games, auto-hidden video cursor, etc.).
+    if is_cursor_hidden() {
+        return true;
+    }
+
+    // 2. Exclusive D3D fullscreen game (global suppression).
     let mut state: i32 = 0;
     let hr = unsafe { SHQueryUserNotificationState(&mut state) };
-    hr == 0 && state == QUNS_RUNNING_D3D_FULL_SCREEN
+    if hr == 0 && state == QUNS_RUNNING_D3D_FULL_SCREEN {
+        return true;
+    }
+
+    // 3. Borderless fullscreen game/app covering the cursor's monitor without a window caption
+    //    (normal maximized apps keep WS_CAPTION, so they are unaffected even with auto-hide taskbar).
+    is_borderless_fullscreen_on_cursor_monitor()
+}
+
+fn is_cursor_hidden() -> bool {
+    unsafe {
+        let mut ci: CURSORINFO = std::mem::zeroed();
+        ci.cbSize = size_of::<CURSORINFO>() as u32;
+        GetCursorInfo(&mut ci) != 0 && (ci.flags & CURSOR_SHOWING) == 0
+    }
+}
+
+fn is_borderless_fullscreen_on_cursor_monitor() -> bool {
+    unsafe {
+        let fg = GetForegroundWindow();
+        if fg.is_null() || fg == GetDesktopWindow() || fg == GetShellWindow() {
+            return false;
+        }
+
+        let mut cls_buf = [0u16; 64];
+        let cls_len = GetClassNameW(fg, cls_buf.as_mut_ptr(), cls_buf.len() as i32) as usize;
+        if cls_len > 0 {
+            let cls = String::from_utf16_lossy(&cls_buf[..cls_len]);
+            if is_shell_desktop_class(&cls) {
+                return false;
+            }
+        }
+
+        let style = GetWindowLongW(fg, GWL_STYLE) as u32;
+        if (style & WS_CAPTION) == WS_CAPTION {
+            return false;
+        }
+
+        let mut pt = POINT { x: 0, y: 0 };
+        if GetCursorPos(&mut pt) == 0 {
+            return false;
+        }
+        let hmon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        if hmon.is_null() {
+            return false;
+        }
+
+        let mut mi: MONITORINFO = std::mem::zeroed();
+        mi.cbSize = size_of::<MONITORINFO>() as u32;
+        if GetMonitorInfoW(hmon, &mut mi) == 0 {
+            return false;
+        }
+
+        let mut win_rc: RECT = std::mem::zeroed();
+        if GetWindowRect(fg, &mut win_rc) == 0 {
+            return false;
+        }
+
+        rect_covers_monitor(win_rc, mi.rcMonitor)
+    }
+}
+
+fn is_shell_desktop_class(class_name: &str) -> bool {
+    matches!(class_name, "Progman" | "WorkerW" | "Shell_TrayWnd")
+}
+
+fn rect_covers_monitor(win: RECT, mon: RECT) -> bool {
+    win.left <= mon.left
+        && win.top <= mon.top
+        && win.right >= mon.right
+        && win.bottom >= mon.bottom
 }
 
 fn open_settings_window() {
@@ -386,5 +468,50 @@ fn main() {
         }
 
         CloseHandle(hmutex);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rect_covers_monitor_handles_fullscreen_and_secondary_monitor() {
+        let mon1 = RECT {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let mon2 = RECT {
+            left: 1920,
+            top: 0,
+            right: 3840,
+            bottom: 1080,
+        };
+        let fullscreen_mon1 = RECT {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let maximized_with_taskbar = RECT {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1032,
+        };
+
+        assert!(rect_covers_monitor(fullscreen_mon1, mon1));
+        assert!(!rect_covers_monitor(fullscreen_mon1, mon2));
+        assert!(!rect_covers_monitor(maximized_with_taskbar, mon1));
+    }
+
+    #[test]
+    fn shell_desktop_classes_are_ignored() {
+        assert!(is_shell_desktop_class("Progman"));
+        assert!(is_shell_desktop_class("WorkerW"));
+        assert!(is_shell_desktop_class("Shell_TrayWnd"));
+        assert!(!is_shell_desktop_class("UnrealWindow"));
     }
 }

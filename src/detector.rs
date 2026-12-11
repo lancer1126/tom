@@ -376,9 +376,11 @@ impl ShakeController {
                 from_scale,
             } => {
                 let t = ((now - start_time) / SHRINK_DURATION_SECS).clamp(0.0, 1.0) as f32;
-                let eased = ease_in_out_cubic(t);
+                let eased = ease_in_out_quad(t);
                 self.current_scale = from_scale + (1.0 - from_scale) * eased;
-                if t >= 1.0 {
+                // Hand back to the native system cursor as soon as the rendered cursor
+                // is visually at 1.0x instead of stalling on near-zero delta tail frames.
+                if t >= 1.0 || self.current_scale <= 1.03 {
                     self.current_scale = 1.0;
                     self.phase = AnimPhase::Idle;
                     self.axis_x.reset();
@@ -429,12 +431,12 @@ fn ease_out_cubic(t: f32) -> f32 {
 }
 
 #[inline]
-fn ease_in_out_cubic(t: f32) -> f32 {
+fn ease_in_out_quad(t: f32) -> f32 {
     if t < 0.5 {
-        4.0 * t * t * t
+        2.0 * t * t
     } else {
-        let f = -2.0 * t + 2.0;
-        1.0 - (f * f * f) * 0.5
+        let f = 1.0 - t;
+        1.0 - 2.0 * f * f
     }
 }
 
@@ -511,6 +513,40 @@ mod tests {
         let done = ctrl.tick(shrink_start + SHRINK_DURATION_SECS + 0.05);
         assert!(done.is_none());
         assert!(!ctrl.is_active());
+    }
+
+    #[test]
+    fn shrinking_makes_steady_progress_without_tail_plateau() {
+        let mut ctrl = ShakeController::new(DEFAULT_SENSITIVITY, 400, 200);
+        let deltas = [260, 260, -280, -280, 280, 280, -280, -280, 260, 260];
+        let mut t = 0.0;
+        for &dx in &deltas {
+            t += 0.025;
+            ctrl.on_raw_delta(t, dx, 0);
+        }
+        // Enter Holding then transition into Shrinking
+        let hold_t = t + GROW_DURATION_SECS + 0.01;
+        assert!((ctrl.tick(hold_t).unwrap() - 4.0).abs() < 1e-4);
+        let shrink_t = hold_t + 0.25;
+        let _ = ctrl.tick(shrink_t);
+
+        let mut scales = Vec::new();
+        let mut cur_t = shrink_t;
+        for _ in 0..20 {
+            cur_t += 0.016;
+            match ctrl.tick(cur_t) {
+                Some(s) => scales.push(s),
+                None => break,
+            }
+        }
+        assert!(!ctrl.is_active(), "shrink should finish within 20 frames");
+        assert!(scales.len() >= 10, "shrink should span smooth frames");
+        // Final frame before native-cursor handoff must never stall at near-1.0x for multiple frames.
+        let near_one_count = scales.iter().filter(|&&s| s < 1.06).count();
+        assert!(
+            near_one_count <= 1,
+            "expected at most 1 frame below 1.06x before handoff, got {scales:?}"
+        );
     }
 
     #[test]
