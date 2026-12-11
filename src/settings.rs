@@ -11,7 +11,7 @@ use windows_sys::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT,
 use windows_sys::Win32::Graphics::Gdi::{
     CLEARTYPE_QUALITY, CLIP_DEFAULT_PRECIS, CreateFontW, DEFAULT_CHARSET, DEFAULT_PITCH,
     DeleteObject, FF_DONTCARE, FW_NORMAL, FW_SEMIBOLD, GetMonitorInfoW, GetStockObject, HBRUSH,
-    HDC, HFONT, HGDIOBJ, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
+    HDC, HFONT, HGDIOBJ, InvalidateRect, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
     OUT_DEFAULT_PRECIS, SetBkColor, SetBkMode, SetTextColor, TRANSPARENT, WHITE_BRUSH,
 };
 use windows_sys::Win32::UI::Controls::{
@@ -22,10 +22,11 @@ use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForMonitor, 
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BM_GETCHECK, BM_SETCHECK, BS_AUTOCHECKBOX, BS_AUTORADIOBUTTON, CreateWindowExW,
     DefWindowProcW, DestroyWindow, GetCursorPos, HICON, HMENU, ICON_BIG, ICON_SMALL, IMAGE_ICON,
-    LR_DEFAULTSIZE, LR_SHARED, LoadImageW, RegisterClassExW, SW_SHOW, SendMessageW,
-    SetForegroundWindow, SetWindowTextW, ShowWindow, WM_APP, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN,
-    WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL, WM_SETFONT, WM_SETICON, WM_USER, WNDCLASSEXW,
-    WS_CAPTION, WS_CHILD, WS_GROUP, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
+    LR_DEFAULTSIZE, LR_SHARED, LoadImageW, RegisterClassExW, SW_SHOW, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOZORDER, SendMessageW, SetForegroundWindow, SetWindowPos, SetWindowTextW, ShowWindow,
+    WM_APP, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORSTATIC, WM_DESTROY, WM_DPICHANGED,
+    WM_HSCROLL, WM_SETFONT, WM_SETICON, WM_USER, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_GROUP,
+    WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
 };
 
 use crate::config::{AppConfig, is_autostart_enabled, set_autostart_enabled, to_wide_null};
@@ -62,9 +63,15 @@ const RGB_WHITE: COLORREF = 0x00FF_FFFF;
 const RGB_TEXT: COLORREF = 0x001F_1F1F;
 const RGB_MUTED: COLORREF = 0x0076_7676;
 
+const SETTINGS_WINDOW_STYLE: u32 = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
+const CLIENT_BASE_W: i32 = 380;
+const CLIENT_BASE_H: i32 = 396;
+
 struct SettingsWindowState {
+    hinstance: HINSTANCE,
     hwnd: HWND,
     owner_hwnd: HWND,
+    dpi: i32,
     font_regular: HFONT,
     font_bold: HFONT,
     font_small: HFONT,
@@ -75,6 +82,7 @@ struct SettingsWindowState {
     hold_slider: HWND,
     hold_value_label: HWND,
     muted_labels: [HWND; 7],
+    children: [HWND; 20],
     cfg: AppConfig,
 }
 
@@ -134,20 +142,7 @@ pub fn open_or_focus(hinstance: HINSTANCE, owner_hwnd: HWND, hicon: HICON, cfg: 
             let _ = GetDpiForMonitor(hmon, MDT_EFFECTIVE_DPI, &mut dpi_x, &mut dpi_y);
         }
         let dpi = dpi_x.max(96) as i32;
-        let s = |v: i32| -> i32 { (v * dpi + 48) / 96 };
-
-        let client_w = s(380);
-        let client_h = s(396);
-        let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
-        let mut rc = RECT {
-            left: 0,
-            top: 0,
-            right: client_w,
-            bottom: client_h,
-        };
-        AdjustWindowRectExForDpi(&mut rc, style, 0, 0, dpi as u32);
-        let win_w = rc.right - rc.left;
-        let win_h = rc.bottom - rc.top;
+        let (win_w, win_h) = window_outer_size(dpi);
 
         let mut mi: MONITORINFO = std::mem::zeroed();
         mi.cbSize = size_of::<MONITORINFO>() as u32;
@@ -167,7 +162,7 @@ pub fn open_or_focus(hinstance: HINSTANCE, owner_hwnd: HWND, hicon: HICON, cfg: 
             0,
             class_name.as_ptr(),
             title.as_ptr(),
-            style,
+            SETTINGS_WINDOW_STYLE,
             x,
             y,
             win_w,
@@ -196,6 +191,46 @@ pub fn open_or_focus(hinstance: HINSTANCE, owner_hwnd: HWND, hicon: HICON, cfg: 
             SendMessageW(hwnd, WM_SETICON, ICON_BIG as WPARAM, big_icon as LPARAM);
         }
 
+        let state = build_controls(hinstance, hwnd, owner_hwnd, dpi, cfg);
+        SETTINGS_STATE.with(|cell| {
+            *cell.borrow_mut() = Some(state);
+        });
+
+        ShowWindow(hwnd, SW_SHOW);
+        SetForegroundWindow(hwnd);
+    }
+}
+
+unsafe fn window_outer_size(dpi: i32) -> (i32, i32) {
+    let client_w = scale_dpi(CLIENT_BASE_W, dpi);
+    let client_h = scale_dpi(CLIENT_BASE_H, dpi);
+    let mut rc = RECT {
+        left: 0,
+        top: 0,
+        right: client_w,
+        bottom: client_h,
+    };
+    unsafe {
+        AdjustWindowRectExForDpi(&mut rc, SETTINGS_WINDOW_STYLE, 0, 0, dpi as u32);
+    }
+    (rc.right - rc.left, rc.bottom - rc.top)
+}
+
+#[inline]
+fn scale_dpi(v: i32, dpi: i32) -> i32 {
+    (v * dpi + 48) / 96
+}
+
+unsafe fn build_controls(
+    hinstance: HINSTANCE,
+    hwnd: HWND,
+    owner_hwnd: HWND,
+    dpi: i32,
+    cfg: AppConfig,
+) -> SettingsWindowState {
+    let s = |v: i32| -> i32 { scale_dpi(v, dpi) };
+
+    unsafe {
         let font_regular = create_ui_font(dpi, 10, FW_NORMAL as i32);
         let font_bold = create_ui_font(dpi, 10, FW_SEMIBOLD as i32);
         let font_small = create_ui_font(dpi, 9, FW_NORMAL as i32);
@@ -545,26 +580,59 @@ pub fn open_or_focus(hinstance: HINSTANCE, owner_hwnd: HWND, hicon: HICON, cfg: 
         );
         set_font(muted_7, font_small);
 
-        SETTINGS_STATE.with(|cell| {
-            *cell.borrow_mut() = Some(SettingsWindowState {
-                hwnd,
-                owner_hwnd,
-                font_regular,
-                font_bold,
-                font_small,
-                sens_slider,
+        SettingsWindowState {
+            hinstance,
+            hwnd,
+            owner_hwnd,
+            dpi,
+            font_regular,
+            font_bold,
+            font_small,
+            sens_slider,
+            sens_value_label,
+            scale_slider,
+            scale_value_label,
+            hold_slider,
+            hold_value_label,
+            muted_labels: [muted_1, muted_2, muted_3, muted_4, muted_5, muted_6, muted_7],
+            children: [
+                lbl_sens,
                 sens_value_label,
-                scale_slider,
+                sens_slider,
+                muted_1,
+                muted_2,
+                lbl_scale,
                 scale_value_label,
-                hold_slider,
+                scale_slider,
+                muted_3,
+                muted_4,
+                lbl_hold,
                 hold_value_label,
-                muted_labels: [muted_1, muted_2, muted_3, muted_4, muted_5, muted_6, muted_7],
-                cfg,
-            });
-        });
+                hold_slider,
+                muted_5,
+                muted_6,
+                lbl_style,
+                radio_mac,
+                radio_win,
+                chk_autostart,
+                muted_7,
+            ],
+            cfg,
+        }
+    }
+}
 
-        ShowWindow(hwnd, SW_SHOW);
-        SetForegroundWindow(hwnd);
+unsafe fn delete_fonts(state: &SettingsWindowState) {
+    unsafe {
+        if !state.font_regular.is_null() {
+            DeleteObject(state.font_regular as HGDIOBJ);
+        }
+        if !state.font_bold.is_null() {
+            DeleteObject(state.font_bold as HGDIOBJ);
+        }
+        if !state.font_small.is_null() {
+            DeleteObject(state.font_small as HGDIOBJ);
+        }
     }
 }
 
@@ -765,6 +833,70 @@ unsafe extern "system" fn settings_wnd_proc(
             }
             0
         }
+        WM_DPICHANGED => {
+            let new_dpi = ((wparam & 0xFFFF) as u32).max(96) as i32;
+            let suggested = if lparam != 0 {
+                Some(unsafe { *(lparam as *const RECT) })
+            } else {
+                None
+            };
+
+            let (win_w, win_h) = unsafe { window_outer_size(new_dpi) };
+            unsafe {
+                if let Some(rc) = suggested {
+                    SetWindowPos(
+                        hwnd,
+                        null_mut(),
+                        rc.left,
+                        rc.top,
+                        win_w,
+                        win_h,
+                        SWP_NOZORDER | SWP_NOACTIVATE,
+                    );
+                } else {
+                    SetWindowPos(
+                        hwnd,
+                        null_mut(),
+                        0,
+                        0,
+                        win_w,
+                        win_h,
+                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE,
+                    );
+                }
+            }
+
+            let old_state = SETTINGS_STATE.with(|cell| {
+                let needs_rebuild = cell
+                    .borrow()
+                    .as_ref()
+                    .map(|s| s.hwnd == hwnd && s.dpi != new_dpi)
+                    .unwrap_or(false);
+                if needs_rebuild {
+                    cell.borrow_mut().take()
+                } else {
+                    None
+                }
+            });
+
+            if let Some(old) = old_state {
+                unsafe {
+                    for child in old.children {
+                        if !child.is_null() {
+                            DestroyWindow(child);
+                        }
+                    }
+                    delete_fonts(&old);
+                    let new_state =
+                        build_controls(old.hinstance, hwnd, old.owner_hwnd, new_dpi, old.cfg);
+                    SETTINGS_STATE.with(|cell| {
+                        *cell.borrow_mut() = Some(new_state);
+                    });
+                    InvalidateRect(hwnd, null(), 1);
+                }
+            }
+            0
+        }
         WM_CLOSE => {
             let cfg = SETTINGS_STATE.with(|cell| cell.borrow().as_ref().map(|s| s.cfg));
             if let Some(c) = cfg {
@@ -776,21 +908,12 @@ unsafe extern "system" fn settings_wnd_proc(
             0
         }
         WM_DESTROY => {
-            SETTINGS_STATE.with(|cell| {
-                if let Some(state) = cell.borrow_mut().take() {
-                    unsafe {
-                        if !state.font_regular.is_null() {
-                            DeleteObject(state.font_regular as HGDIOBJ);
-                        }
-                        if !state.font_bold.is_null() {
-                            DeleteObject(state.font_bold as HGDIOBJ);
-                        }
-                        if !state.font_small.is_null() {
-                            DeleteObject(state.font_small as HGDIOBJ);
-                        }
-                    }
+            let old_state = SETTINGS_STATE.with(|cell| cell.borrow_mut().take());
+            if let Some(state) = old_state {
+                unsafe {
+                    delete_fonts(&state);
                 }
-            });
+            }
             0
         }
         _ => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },

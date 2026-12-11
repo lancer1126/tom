@@ -21,12 +21,40 @@ try {
     }
     Write-Host "==> Building Tom v$Version (static CRT, release)..." -ForegroundColor Cyan
 
-    # Stop any running tom.exe so linker can overwrite target\release\tom.exe
-    $running = Get-Process -Name tom -ErrorAction SilentlyContinue
-    if ($running) {
-        Write-Host "    Stopping running tom.exe..." -ForegroundColor DarkGray
-        $running | Stop-Process -Force
-        Start-Sleep -Milliseconds 300
+    # Stop any running tom.exe gracefully (restoring system cursors & tray icon)
+    # so the linker can overwrite target\release\tom.exe.
+    $running = @(Get-Process -Name tom -ErrorAction SilentlyContinue)
+    if ($running.Count -gt 0) {
+        Write-Host "    Stopping running tom.exe gracefully..." -ForegroundColor DarkGray
+        if (-not ("TomWin32Close" -as [type])) {
+            Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class TomWin32Close {
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr FindWindowW(string lpClassName, string lpWindowName);
+    [DllImport("user32.dll")]
+    public static extern bool PostMessageW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+}
+"@
+        }
+        $WM_CLOSE = [uint32]0x0010
+        $hwnd = [TomWin32Close]::FindWindowW("TomControllerWindowClass", $null)
+        if ($hwnd -ne [IntPtr]::Zero) {
+            [void][TomWin32Close]::PostMessageW($hwnd, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            for ($i = 0; $i -lt 25; $i++) {
+                Start-Sleep -Milliseconds 100
+                if (-not (Get-Process -Name tom -ErrorAction SilentlyContinue)) {
+                    break
+                }
+            }
+        }
+        $stillRunning = @(Get-Process -Name tom -ErrorAction SilentlyContinue)
+        if ($stillRunning.Count -gt 0) {
+            Write-Host "    tom.exe did not exit in time; forcing termination..." -ForegroundColor Yellow
+            $stillRunning | Stop-Process -Force
+            Start-Sleep -Milliseconds 300
+        }
     }
 
     if (-not $SkipTests) {
@@ -43,13 +71,15 @@ try {
 
     # Locate Inno Setup compiler (ISCC.exe)
     $isccCandidates = @(
-        (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
-        "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
-        "C:\Program Files\Inno Setup 6\ISCC.exe",
-        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-    ) | Where-Object { $_ -and (Test-Path $_) }
+        @(
+            (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+        ) | Where-Object { $_ -and (Test-Path $_) }
+    )
 
-    if (-not $isccCandidates) {
+    if ($isccCandidates.Count -eq 0) {
         Write-Host ""
         Write-Host "Inno Setup 6 (ISCC.exe) not found on this machine." -ForegroundColor Yellow
         Write-Host "Install it with one command, then re-run this script:" -ForegroundColor Yellow
