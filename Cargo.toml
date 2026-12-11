@@ -1,6 +1,6 @@
 [package]
 name = "tom"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 description = "Ultra-lightweight macOS-style shake-to-locate mouse cursor for Windows 11"
 

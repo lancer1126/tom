@@ -2,7 +2,7 @@
 ; Per-user modern installation (no admin/UAC required), graceful upgrade & clean uninstall.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.2.1"
+  #define MyAppVersion "0.2.2"
 #endif
 
 #define MyAppName "Tom"
